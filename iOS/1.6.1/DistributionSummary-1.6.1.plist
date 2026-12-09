@@ -41,9 +41,9 @@
 					<key>entitlements</key>
 					<dict>
 						<key>application-identifier</key>
-						<string>P6J2GACJ5C.com.nickallendev.workclocks.ios.widget</string>
+						<string>YOUR_TEAM_ID.com.nickallendev.workclocks.ios.widget</string>
 						<key>com.apple.developer.team-identifier</key>
-						<string>P6J2GACJ5C</string>
+						<string>YOUR_TEAM_ID</string>
 						<key>com.apple.security.application-groups</key>
 						<array>
 							<string>group.com.nickallendev.workclocks</string>
@@ -65,7 +65,7 @@
 					<key>team</key>
 					<dict>
 						<key>id</key>
-						<string>P6J2GACJ5C</string>
+						<string>YOUR_TEAM_ID</string>
 						<key>name</key>
 						<string></string>
 					</dict>
@@ -76,9 +76,9 @@
 			<key>entitlements</key>
 			<dict>
 				<key>application-identifier</key>
-				<string>P6J2GACJ5C.com.nickallendev.workclocks.ios</string>
+				<string>YOUR_TEAM_ID.com.nickallendev.workclocks.ios</string>
 				<key>com.apple.developer.team-identifier</key>
-				<string>P6J2GACJ5C</string>
+				<string>YOUR_TEAM_ID</string>
 				<key>com.apple.security.application-groups</key>
 				<array>
 					<string>group.com.nickallendev.workclocks</string>
@@ -100,7 +100,7 @@
 			<key>team</key>
 			<dict>
 				<key>id</key>
-				<string>P6J2GACJ5C</string>
+				<string>YOUR_TEAM_ID</string>
 				<key>name</key>
 				<string></string>
 			</dict>
