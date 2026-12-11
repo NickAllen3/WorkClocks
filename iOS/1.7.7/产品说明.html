@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WorkClocks iOS 1.7.7 产品说明</title>
+<style>
+
+  :root{
+    --mint:#63d06a; --mint-soft:#e8f7e7; --gold:#f5b347; --gold-soft:#fff3df;
+    --sky:#7aa7f0; --sky-soft:#eaf1ff; --danger:#f06a5f; --danger-soft:#ffece9;
+    --ink:#16231c; --muted:#617068; --line:#dfe7df; --paper:#f4f7f3;
+    --card:#ffffff; --dark:#10201a; --radius:18px;
+    --shadow:0 14px 40px rgba(22,45,30,.08);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC","Microsoft YaHei",sans-serif;
+    line-height:1.7; -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit}
+  .wrap{max-width:1160px;margin:0 auto;padding:0 28px}
+
+  /* 顶部 */
+  .hero{
+    position:relative; overflow:hidden; color:#fff;
+    background:
+      radial-gradient(900px 420px at 8% 8%,rgba(99,208,106,.36),transparent 62%),
+      radial-gradient(700px 380px at 92% 18%,rgba(245,179,71,.24),transparent 60%),
+      linear-gradient(135deg,#163d2c 0%,#0f251c 48%,#0b1712 100%);
+    padding:76px 0 58px;
+  }
+  .hero:after{
+    content:""; position:absolute; inset:auto 0 0 0; height:1px;
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,.25),transparent);
+  }
+  .eyebrow{font-size:12px;letter-spacing:.18em;text-transform:uppercase;opacity:.72;margin-bottom:14px}
+  .hero h1{font-size:clamp(34px,5vw,56px);line-height:1.15;margin:0 0 16px;font-weight:750;letter-spacing:-.02em}
+  .hero p.lead{font-size:17px;max-width:760px;margin:0 0 26px;color:rgba(255,255,255,.82)}
+  .chips{display:flex;flex-wrap:wrap;gap:10px}
+  .chip{
+    border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);
+    padding:7px 13px;border-radius:999px;font-size:12px;backdrop-filter:blur(6px)
+  }
+  .chip b{color:#a8e6a8;font-weight:650}
+
+  /* 导航 */
+  nav.toc{
+    position:sticky;top:0;z-index:20;background:rgba(244,247,243,.92);
+    backdrop-filter:blur(14px);border-bottom:1px solid var(--line)
+  }
+  nav.toc .wrap{display:flex;gap:4px;overflow-x:auto;padding-top:10px;padding-bottom:10px;scrollbar-width:none}
+  nav.toc .wrap::-webkit-scrollbar{display:none}
+  nav.toc a{
+    white-space:nowrap;text-decoration:none;font-size:13px;color:var(--muted);
+    padding:6px 12px;border-radius:999px;transition:.2s
+  }
+  nav.toc a:hover{background:#e6ede5;color:var(--ink)}
+
+  /* 通用区块 */
+  section{padding:56px 0 8px;scroll-margin-top:64px}
+  section + section{border-top:1px solid var(--line);margin-top:44px}
+  .kicker{font-size:12px;letter-spacing:.16em;color:var(--muted);text-transform:uppercase;margin-bottom:8px}
+  h2{font-size:clamp(26px,3.4vw,36px);line-height:1.25;margin:0 0 12px;letter-spacing:-.01em}
+  h3{font-size:19px;margin:30px 0 10px}
+  h4{font-size:15px;margin:18px 0 8px}
+  p{margin:0 0 12px}
+  .sub{color:var(--muted);max-width:850px;margin-bottom:26px}
+  .grid{display:grid;gap:16px}
+  .g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:20px;box-shadow:var(--shadow)
+  }
+  .card h3{margin-top:0}
+  .mini{font-size:12px;color:var(--muted)}
+  .tag{
+    display:inline-block;font-size:11px;font-weight:650;padding:2px 9px;border-radius:999px;
+    background:var(--mint-soft);color:#2f7a35;margin-right:6px
+  }
+  .tag.gold{background:var(--gold-soft);color:#9a6515}
+  .tag.sky{background:var(--sky-soft);color:#3564a8}
+  .tag.red{background:var(--danger-soft);color:#b84038}
+  .tag.gray{background:#edf1ed;color:#647168}
+
+  /* 表格 */
+  table{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;box-shadow:var(--shadow);font-size:14px}
+  th,td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:#f0f5f0;font-size:12px;letter-spacing:.04em;color:#4c5c52}
+  tr:last-child td{border-bottom:none}
+  td code,p code,li code{background:#eef3ee;padding:2px 6px;border-radius:6px;font-size:12.5px;color:#2a6340}
+
+  /* 逻辑图 */
+  .flow{
+    display:flex;align-items:stretch;gap:8px;flex-wrap:wrap;margin:18px 0 8px
+  }
+  .flow .node{
+    flex:1 1 140px;min-width:130px;background:#fff;border:1px solid var(--line);
+    border-radius:14px;padding:13px 12px;position:relative;box-shadow:0 6px 20px rgba(20,50,30,.05)
+  }
+  .flow .node b{display:block;font-size:14px;margin-bottom:3px}
+  .flow .node span{font-size:11.5px;color:var(--muted)}
+  .flow .node:not(:last-child):after{
+    content:"→";position:absolute;right:-13px;top:50%;transform:translateY(-50%);
+    color:#8aa08f;font-size:18px;z-index:2
+  }
+  .flow.horizontal .node{flex:1 1 0}
+  .branch{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+  .branch div{background:#f7faf7;border:1px dashed #cbd9cd;border-radius:10px;padding:9px;font-size:12px;text-align:center;color:#4b5b51}
+
+  .formula{
+    background:var(--dark);color:#e8f5e9;border-radius:16px;padding:18px 20px;margin:18px 0;
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;line-height:1.85;
+    overflow-x:auto
+  }
+  .formula .k{color:#9be0a3}
+  .formula .v{color:#ffd28a}
+
+  /* 功能条目 */
+  .feature{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.02fr);gap:26px;align-items:start;margin-top:24px}
+  .feature.rev{grid-template-columns:minmax(0,1.02fr) minmax(0,1fr)}
+  .feature.rev .figure{order:-1}
+  .feature .text{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow)}
+  .feature h3{margin-top:0}
+  ol,ul{padding-left:20px;margin:8px 0 14px}
+  li{margin-bottom:7px}
+  .figure{
+    background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:14px;
+    box-shadow:var(--shadow);position:sticky;top:72px
+  }
+  .figure img{display:block;width:100%;height:auto;border-radius:11px;background:#0c1913}
+  .figure figcaption{font-size:12px;color:var(--muted);margin-top:10px;text-align:center}
+  .figure.sheet img{background:#fff}
+
+  .note{
+    border-left:4px solid var(--gold);background:var(--gold-soft);padding:12px 16px;
+    border-radius:0 12px 12px 0;font-size:13.5px;margin:16px 0
+  }
+  .note.blue{border-color:var(--sky);background:var(--sky-soft)}
+  .note.red{border-color:var(--danger);background:var(--danger-soft)}
+
+  .statusline{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+  .statusline span{font-size:12px;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:#fff}
+
+  .gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
+  .gallery a{display:block;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;text-decoration:none;box-shadow:var(--shadow)}
+  .gallery img{width:100%;height:130px;object-fit:cover;border-radius:9px;background:#0e1b14}
+  .gallery span{display:block;font-size:12px;color:var(--muted);margin-top:8px;text-align:center}
+
+  footer{margin-top:60px;padding:36px 0 60px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+
+  @media (max-width:900px){
+    .g4,.g3,.g2{grid-template-columns:1fr 1fr}
+    .feature,.feature.rev{grid-template-columns:1fr}
+    .feature.rev .figure{order:0}
+    .figure{position:static}
+    .gallery{grid-template-columns:repeat(2,1fr)}
+  }
+  @media (max-width:600px){
+    .wrap{padding:0 18px}
+    .g4,.g3,.g2{grid-template-columns:1fr}
+    .gallery{grid-template-columns:1fr}
+    .flow .node:not(:last-child):after{display:none}
+  }
+  @media print{
+    nav.toc{display:none}
+    .figure{position:static;break-inside:avoid}
+    section{break-inside:avoid}
+    body{background:#fff}
+  }
+
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">iOS Build · v1.7.7（在 1.7.6 基础上新增「无偿加班日历标记」：当天存在无偿工时的日期显示黄色边框。）</div>
+    <h1>WorkClocks iOS 功能说明书</h1>
+    <p class="lead">WorkClocks 是一款把月薪自动折算成日薪 / 时薪 / 秒薪，并按班次逐秒累加「今日已挣」与下班倒计时的计时工具。打开即计、无需手动按开始；工作日、午休、请假、法定节假日与调休都会影响金额。数据可保存到文档文件夹（可选 iCloud Drive 实现多设备使用），并提供组件随时查看进度。</p>
+    <div class="chips">
+      <span class="chip"><b>iOS 17+</b> 主屏交互组件要求</span>
+      <span class="chip"><b>SwiftUI + WidgetKit</b> 原生实现</span>
+      <span class="chip"><b>App Group</b> 主 App 与组件共享数据</span>
+      <span class="chip"><b>2025–2026</b> 内置节假日 + 年度联网更新</span>
+    </div>
+  </div>
+</header>
+
+<nav class="toc">
+  <div class="wrap">
+    <a href="#overview">概览</a>
+    <a href="#position">本版本定位</a>
+    <a href="#features">功能清单</a>
+    <a href="#changes">本期变化</a>
+    <a href="#limits">使用限制</a>
+    <a href="#tech">技术信息</a>
+    <a href="#files">目录文件</a>
+    <a href="#docs">相关文档</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- 概览 -->
+<section id="overview">
+  <div class="kicker">01 · Overview</div>
+  <h2>程序概览</h2>
+  <p class="sub">本说明只对应 <strong>iOS 1.7.7</strong> 一个版本；WorkClocks 的能力随版本迭代，其他版本请查看对应目录的产品说明。</p>
+  <div class="grid g4">
+    <div class="card"><span class="tag">iOS</span><h3>主 App</h3><p class="mini">SwiftUI 主界面、设置、日历与请假；版本 <code>v1.7.7</code>。</p></div>
+    <div class="card"><span class="tag sky">WidgetKit</span><h3>小组件</h3><p class="mini">主屏小号 / 中号与锁屏矩形 / 圆形 / 单行形态。</p></div>
+    <div class="card"><span class="tag gold">Shared</span><h3>共享核心</h3><p class="mini">设置、节假日、请假、快照计算与存储，由主 App 与组件共用。</p></div>
+    <div class="card"><span class="tag gray">数据</span><h3>本地存储</h3><p class="mini">文档文件夹 + 可选 iCloud Drive 多设备同步。</p></div>
+  </div>
+</section>
+
+<!-- 本版本定位 -->
+<section id="position">
+  <div class="kicker">02 · Position</div>
+  <h2>本版本定位</h2>
+  <div class="note">在 1.7.6 基础上新增「无偿加班日历标记」：当天存在无偿工时的日期显示黄色边框。</div>
+  <h3>功能地图</h3>
+  <table>
+    <thead><tr><th>#</th><th>功能</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td>—</td><td>以下为本版本<strong>实际具备</strong>的能力（含此前版本累积）：</td><td></td></tr>
+      <tr><td><code>1</code></td><td><strong>自动计薪</strong></td><td>输入月薪后按当月实际工作日折算日薪 / 时薪 / 秒薪，按班次逐秒累加「今日已挣」，打开即计、无需手动按开始</td></tr>
+      <tr><td><code>2</code></td><td><strong>时段状态机</strong></td><td>未上班 / 工作中 / 午休中 / 下班中 / 放假中 / 请假中 / 加班中，主界面与各类组件共用同一份快照</td></tr>
+      <tr><td><code>3</code></td><td><strong>上班日历与节假日</strong></td><td>周几勾选 + 内置 2025–2026 节假日与调休标注；工作日数直接作为日薪分母，每年 12 月自动联网更新次年安排</td></tr>
+      <tr><td><code>4</code></td><td><strong>请假与无偿打工</strong></td><td>全天或时段请假；无偿时段从计薪中剔除，但仍计入本月工时与无偿统计</td></tr>
+      <tr><td><code>5</code></td><td><strong>外观</strong></td><td>跟随系统 / 浅色 / 深色，主界面与组件同步切换</td></tr>
+      <tr><td><code>6</code></td><td><strong>小组件</strong></td><td>主屏小号 / 中号（WidgetKit，可通过 AppIntent 快捷请假 / 无偿）与锁屏矩形 / 圆形 / 单行三种只读形态</td></tr>
+      <tr><td><code>7</code></td><td><strong>文档文件夹存储</strong></td><td>数据写入「文件」App 中真实目录的 WorkClocksData.json，书签入 Keychain，覆盖安装后自动恢复；设置页提供「文档存储与 iCloud 同步」分组与同步状态标签（iCloud Drive 多设备同步 / 本机文档仅此设备）</td></tr>
+      <tr><td><code>8</code></td><td><strong>跨天记账修复</strong></td><td>跨天时重置当日状态，避免残留旧状态导致工时重复累加；全新安装账面从干净状态开始</td></tr>
+      <tr><td><code>9</code></td><td><strong>逐日工时账本（WorkDayStore）</strong></td><td>「本月工时」改为逐日汇总 + 今日实时值，跨天按日覆盖，升级时一次性清除旧月份污染账本</td></tr>
+      <tr><td><code>10</code></td><td><strong>首页工作日历</strong></td><td>统计卡片内嵌月历，已过且有工时的日期填深绿色、今日保留描边；点击日期弹层可设置当天工作 / 请假并修正往日工时</td></tr>
+      <tr><td><code>11</code></td><td><strong>日历配色</strong></td><td>已工作日期由深绿改为浅豆绿 #A8D5BA、格内数字深绿 #14532D，今日保留深绿描边</td></tr>
+      <tr><td><code>12</code></td><td><strong>请假工时口径</strong></td><td>全天请假当天计薪与无偿均不计入本月工时；时段请假只计非请假区间；往日补录按请假区间截断</td></tr>
+      <tr><td><code>13</code></td><td><strong>时段请假结束时间</strong></td><td>可指定任意请假区间（如 00:00–03:00），只扣区间内工时；旧记录按「无结束时间」兼容</td></tr>
+      <tr><td><code>14</code></td><td><strong>假期额度管理</strong></td><td>设置年假（天/年）与调休假（小时）额度，新增「调休假」假别，请假时显示本年度剩余量，月历按假别着色，已用量按自然年统计、跨年归零</td></tr>
+      <tr><td><code>15</code></td><td><strong>每日工时跨天自动落盘</strong></td><td>自动记账起点以来已过去无记录的工作日按班次自动补记；App 开着过零点也会刷新；手动数据绝不覆盖</td></tr>
+      <tr><td><code>16</code></td><td><strong>无偿加班日历黄框</strong></td><td>当天有无偿工时的日期加黄色描边（优先于今日描边），无偿时长逐日持久化（unpaidSeconds）</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- 功能清单 -->
+<section id="features">
+  <div class="kicker">03 · Features</div>
+  <h2>本版本包含的功能</h2>
+  <p class="sub">以下为本版本<strong>实际具备</strong>的能力（含此前版本累积），条目数随版本递增。</p>
+  <div class="grid g3">
+    <div class="card"><span class="tag">01</span><h3>自动计薪</h3><p class="mini">输入月薪后按当月实际工作日折算日薪 / 时薪 / 秒薪，按班次逐秒累加「今日已挣」，打开即计、无需手动按开始</p></div>
+    <div class="card"><span class="tag">02</span><h3>时段状态机</h3><p class="mini">未上班 / 工作中 / 午休中 / 下班中 / 放假中 / 请假中 / 加班中，主界面与各类组件共用同一份快照</p></div>
+    <div class="card"><span class="tag">03</span><h3>上班日历与节假日</h3><p class="mini">周几勾选 + 内置 2025–2026 节假日与调休标注；工作日数直接作为日薪分母，每年 12 月自动联网更新次年安排</p></div>
+    <div class="card"><span class="tag">04</span><h3>请假与无偿打工</h3><p class="mini">全天或时段请假；无偿时段从计薪中剔除，但仍计入本月工时与无偿统计</p></div>
+    <div class="card"><span class="tag">05</span><h3>外观</h3><p class="mini">跟随系统 / 浅色 / 深色，主界面与组件同步切换</p></div>
+    <div class="card"><span class="tag">06</span><h3>小组件</h3><p class="mini">主屏小号 / 中号（WidgetKit，可通过 AppIntent 快捷请假 / 无偿）与锁屏矩形 / 圆形 / 单行三种只读形态</p></div>
+    <div class="card"><span class="tag">07</span><h3>文档文件夹存储</h3><p class="mini">数据写入「文件」App 中真实目录的 WorkClocksData.json，书签入 Keychain，覆盖安装后自动恢复；设置页提供「文档存储与 iCloud 同步」分组与同步状态标签（iCloud Drive 多设备同步 / 本机文档仅此设备）</p></div>
+    <div class="card"><span class="tag">08</span><h3>跨天记账修复</h3><p class="mini">跨天时重置当日状态，避免残留旧状态导致工时重复累加；全新安装账面从干净状态开始</p></div>
+    <div class="card"><span class="tag">09</span><h3>逐日工时账本（WorkDayStore）</h3><p class="mini">「本月工时」改为逐日汇总 + 今日实时值，跨天按日覆盖，升级时一次性清除旧月份污染账本</p></div>
+    <div class="card"><span class="tag">10</span><h3>首页工作日历</h3><p class="mini">统计卡片内嵌月历，已过且有工时的日期填深绿色、今日保留描边；点击日期弹层可设置当天工作 / 请假并修正往日工时</p></div>
+    <div class="card"><span class="tag">11</span><h3>日历配色</h3><p class="mini">已工作日期由深绿改为浅豆绿 #A8D5BA、格内数字深绿 #14532D，今日保留深绿描边</p></div>
+    <div class="card"><span class="tag">12</span><h3>请假工时口径</h3><p class="mini">全天请假当天计薪与无偿均不计入本月工时；时段请假只计非请假区间；往日补录按请假区间截断</p></div>
+    <div class="card"><span class="tag">13</span><h3>时段请假结束时间</h3><p class="mini">可指定任意请假区间（如 00:00–03:00），只扣区间内工时；旧记录按「无结束时间」兼容</p></div>
+    <div class="card"><span class="tag">14</span><h3>假期额度管理</h3><p class="mini">设置年假（天/年）与调休假（小时）额度，新增「调休假」假别，请假时显示本年度剩余量，月历按假别着色，已用量按自然年统计、跨年归零</p></div>
+    <div class="card"><span class="tag">15</span><h3>每日工时跨天自动落盘</h3><p class="mini">自动记账起点以来已过去无记录的工作日按班次自动补记；App 开着过零点也会刷新；手动数据绝不覆盖</p></div>
+    <div class="card"><span class="tag">16</span><h3>无偿加班日历黄框</h3><p class="mini">当天有无偿工时的日期加黄色描边（优先于今日描边），无偿时长逐日持久化（unpaidSeconds）</p></div>
+  </div>
+</section>
+
+<!-- 本期变化 -->
+<section id="changes">
+  <div class="kicker">04 · What's New</div>
+  <h2>本版本的变化</h2>
+  <div class="flow">
+    <div class="node"><b>变更</b><span>- 首页月历中，当天有无偿加班工时的日期加 2px 黄色描边（WorkStyle.gold），优先于「今日」深绿描边；请假日期仍用请假色描边。</span></div>
+    <div class="node"><b>变更</b><span>- WorkDayRecord 新增 unpaidSeconds 字段，跨天结算时同时落盘总工时与无偿工时；手动修改总工时不清除无偿时长。</span></div>
+    <div class="node"><b>变更</b><span>- 今日尚未跨天落盘时直接用首页快照的实时无偿时长判定，点击「无偿打工」后立即出现黄框。</span></div>
+  </div>
+</section>
+
+<!-- 使用限制 -->
+<section id="limits">
+  <div class="kicker">05 · Notes</div>
+  <h2>使用限制与注意</h2>
+  <div class="note blue">旧账本无 unpaidSeconds 字段时按 0 处理；升级前已发生的无偿加班无法从旧数据反推，历史日期不会补画黄框。</div>
+</section>
+
+<!-- 技术信息 -->
+<section id="tech">
+  <div class="kicker">06 · Tech</div>
+  <h2>技术信息</h2>
+  <table>
+    <thead><tr><th>项目</th><th>内容</th></tr></thead>
+    <tbody>
+      <tr><td><code>平台与系统</code></td><td>iOS · iOS 17+（主屏交互组件要求）</td></tr>
+      <tr><td><code>架构</code></td><td>iOS 真机（arm64）</td></tr>
+      <tr><td><code>主 App Bundle ID</code></td><td><code>com.nickallendev.workclocks.ios</code></td></tr>
+      <tr><td><code>组件 Bundle ID</code></td><td><code>com.nickallendev.workclocks.ios.widget</code></td></tr>
+      <tr><td><code>App Group</code></td><td><code>group.com.nickallendev.workclocks</code></td></tr>
+      <tr><td><code>签名</code></td><td>个人免费团队（Personal Team）；iCloud 容器能力不可用，多设备同步通过文档文件夹方案实现</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- 目录文件 -->
+<section id="files">
+  <div class="kicker">07 · Files</div>
+  <h2>本目录文件</h2>
+  <table>
+    <thead><tr><th>文件</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td><code><code>WorkClocks-iOS-1.7.7-source.zip</code></code></td><td>完整 Xcode 源码包</td></tr>
+      <tr><td><code><code>WorkClocks-iOS-1.7.7.ipa</code></code></td><td>安装文件（development 签名，需签名后安装）</td></tr>
+      <tr><td><code><code>安装说明.md</code></code></td><td>安装、签名与数据恢复说明</td></tr>
+      <tr><td><code><code>版本说明.md</code></code></td><td>本版本变更与验证记录</td></tr>
+      <tr><td><code><code>预览-黄框.png</code></code></td><td>功能演示图</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- 相关文档 -->
+<section id="docs">
+  <div class="kicker">08 · Docs</div>
+  <h2>相关文档</h2>
+  <table>
+    <thead><tr><th>文档</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td><code><code>安装说明.md</code></code></td><td>安装步骤、签名与数据迁移说明</td></tr>
+      <tr><td><code><code>版本说明.md</code></code></td><td>本版本变更与验证记录</td></tr>
+      <tr><td><code>本文依据本版本目录内的版本说明、源码与安装说明整理。所有金额与日期为演示数据，实际结果以用户设置和真实时间为准。</code></td><td></td></tr>
+    </tbody>
+  </table>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    本文依据本版本目录内的版本说明、产品说明、源码与安装说明整理。所有金额与日期为演示数据，实际结果以用户设置和真实时间为准。
+  </div>
+</footer>
+
+</body>
+</html>

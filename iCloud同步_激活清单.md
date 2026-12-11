@@ -2,6 +2,22 @@
 
 > 同步引擎代码已完整落地并编译通过，但**默认关闭**。原因：iCloud 能力必须在 Apple Developer 后台配置，配错会导致签名失败或同步静默失效；且本环境无法做双真机验证。按下面步骤操作即可激活。
 
+## ⚠️ 2026-12-10 实测更新：当前签名账号是免费 Personal Team，无法启用 iCloud
+
+在 iOS 1.8.5 / macOS 1.9.5 上尝试打开容器方案时，真机构建直接报错：
+
+```
+Provisioning profile "...com.nickallendev.workclocks.ios" doesn't include the iCloud capability
+No Accounts: Add a new account in Accounts settings.
+```
+
+排查结论（决定性）：Xcode 中 Team `YOUR_TEAM_ID` 的实际类型是 **`isFreeProvisioningTeam = 1` / `Personal Team`（免费个人团队）**。苹果规定 **iCloud capability 只对付费 Apple Developer Program 会员开放**，免费 Personal Team 的描述文件永远不会包含 ubiquity-container entitlements。因此——
+
+- **路径 A（推荐，零成本）**：不用容器方案。继续用已默认开启的「文档文件夹」自动双向同步（绑定 iCloud Drive 文件夹即可），并把设置页里那个显示「未启用（本地模式）」的容器区块改正文案或移除，避免误导。
+- **路径 B（需付费）**：加入 Apple Developer Program（$99/年），用付费 Team 重新签发两个 App ID、开启 iCloud 并创建共享容器 `iCloud.com.nickallendev.workclocks`，再按下面第 1~5 步激活。代码已就绪，届时只需重新签名打包。
+
+> 换句话说：下面第 1 步「App ID 勾选 iCloud」这个动作，在免费 Personal Team 下在后台**根本不会出现 iCloud 选项**——这不是操作顺序问题，是账号权限问题。
+
 ---
 
 ## 0. 前置条件

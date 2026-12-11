@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WorkClocks macOS 1.4.2 产品说明</title>
+<style>
+
+  :root{
+    --mint:#63d06a; --mint-soft:#e8f7e7; --gold:#f5b347; --gold-soft:#fff3df;
+    --sky:#7aa7f0; --sky-soft:#eaf1ff; --danger:#f06a5f; --danger-soft:#ffece9;
+    --ink:#16231c; --muted:#617068; --line:#dfe7df; --paper:#f4f7f3;
+    --card:#ffffff; --dark:#10201a; --radius:18px;
+    --shadow:0 14px 40px rgba(22,45,30,.08);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC","Microsoft YaHei",sans-serif;
+    line-height:1.7; -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit}
+  .wrap{max-width:1160px;margin:0 auto;padding:0 28px}
+
+  /* 顶部 */
+  .hero{
+    position:relative; overflow:hidden; color:#fff;
+    background:
+      radial-gradient(900px 420px at 8% 8%,rgba(99,208,106,.36),transparent 62%),
+      radial-gradient(700px 380px at 92% 18%,rgba(245,179,71,.24),transparent 60%),
+      linear-gradient(135deg,#163d2c 0%,#0f251c 48%,#0b1712 100%);
+    padding:76px 0 58px;
+  }
+  .hero:after{
+    content:""; position:absolute; inset:auto 0 0 0; height:1px;
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,.25),transparent);
+  }
+  .eyebrow{font-size:12px;letter-spacing:.18em;text-transform:uppercase;opacity:.72;margin-bottom:14px}
+  .hero h1{font-size:clamp(34px,5vw,56px);line-height:1.15;margin:0 0 16px;font-weight:750;letter-spacing:-.02em}
+  .hero p.lead{font-size:17px;max-width:760px;margin:0 0 26px;color:rgba(255,255,255,.82)}
+  .chips{display:flex;flex-wrap:wrap;gap:10px}
+  .chip{
+    border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);
+    padding:7px 13px;border-radius:999px;font-size:12px;backdrop-filter:blur(6px)
+  }
+  .chip b{color:#a8e6a8;font-weight:650}
+
+  /* 导航 */
+  nav.toc{
+    position:sticky;top:0;z-index:20;background:rgba(244,247,243,.92);
+    backdrop-filter:blur(14px);border-bottom:1px solid var(--line)
+  }
+  nav.toc .wrap{display:flex;gap:4px;overflow-x:auto;padding-top:10px;padding-bottom:10px;scrollbar-width:none}
+  nav.toc .wrap::-webkit-scrollbar{display:none}
+  nav.toc a{
+    white-space:nowrap;text-decoration:none;font-size:13px;color:var(--muted);
+    padding:6px 12px;border-radius:999px;transition:.2s
+  }
+  nav.toc a:hover{background:#e6ede5;color:var(--ink)}
+
+  /* 通用区块 */
+  section{padding:56px 0 8px;scroll-margin-top:64px}
+  section + section{border-top:1px solid var(--line);margin-top:44px}
+  .kicker{font-size:12px;letter-spacing:.16em;color:var(--muted);text-transform:uppercase;margin-bottom:8px}
+  h2{font-size:clamp(26px,3.4vw,36px);line-height:1.25;margin:0 0 12px;letter-spacing:-.01em}
+  h3{font-size:19px;margin:30px 0 10px}
+  h4{font-size:15px;margin:18px 0 8px}
+  p{margin:0 0 12px}
+  .sub{color:var(--muted);max-width:850px;margin-bottom:26px}
+  .grid{display:grid;gap:16px}
+  .g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:20px;box-shadow:var(--shadow)
+  }
+  .card h3{margin-top:0}
+  .mini{font-size:12px;color:var(--muted)}
+  .tag{
+    display:inline-block;font-size:11px;font-weight:650;padding:2px 9px;border-radius:999px;
+    background:var(--mint-soft);color:#2f7a35;margin-right:6px
+  }
+  .tag.gold{background:var(--gold-soft);color:#9a6515}
+  .tag.sky{background:var(--sky-soft);color:#3564a8}
+  .tag.red{background:var(--danger-soft);color:#b84038}
+  .tag.gray{background:#edf1ed;color:#647168}
+
+  /* 表格 */
+  table{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;box-shadow:var(--shadow);font-size:14px}
+  th,td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:#f0f5f0;font-size:12px;letter-spacing:.04em;color:#4c5c52}
+  tr:last-child td{border-bottom:none}
+  td code,p code,li code{background:#eef3ee;padding:2px 6px;border-radius:6px;font-size:12.5px;color:#2a6340}
+
+  /* 逻辑图 */
+  .flow{
+    display:flex;align-items:stretch;gap:8px;flex-wrap:wrap;margin:18px 0 8px
+  }
+  .flow .node{
+    flex:1 1 140px;min-width:130px;background:#fff;border:1px solid var(--line);
+    border-radius:14px;padding:13px 12px;position:relative;box-shadow:0 6px 20px rgba(20,50,30,.05)
+  }
+  .flow .node b{display:block;font-size:14px;margin-bottom:3px}
+  .flow .node span{font-size:11.5px;color:var(--muted)}
+  .flow .node:not(:last-child):after{
+    content:"→";position:absolute;right:-13px;top:50%;transform:translateY(-50%);
+    color:#8aa08f;font-size:18px;z-index:2
+  }
+  .flow.horizontal .node{flex:1 1 0}
+  .branch{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+  .branch div{background:#f7faf7;border:1px dashed #cbd9cd;border-radius:10px;padding:9px;font-size:12px;text-align:center;color:#4b5b51}
+
+  .formula{
+    background:var(--dark);color:#e8f5e9;border-radius:16px;padding:18px 20px;margin:18px 0;
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;line-height:1.85;
+    overflow-x:auto
+  }
+  .formula .k{color:#9be0a3}
+  .formula .v{color:#ffd28a}
+
+  /* 功能条目 */
+  .feature{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.02fr);gap:26px;align-items:start;margin-top:24px}
+  .feature.rev{grid-template-columns:minmax(0,1.02fr) minmax(0,1fr)}
+  .feature.rev .figure{order:-1}
+  .feature .text{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow)}
+  .feature h3{margin-top:0}
+  ol,ul{padding-left:20px;margin:8px 0 14px}
+  li{margin-bottom:7px}
+  .figure{
+    background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:14px;
+    box-shadow:var(--shadow);position:sticky;top:72px
+  }
+  .figure img{display:block;width:100%;height:auto;border-radius:11px;background:#0c1913}
+  .figure figcaption{font-size:12px;color:var(--muted);margin-top:10px;text-align:center}
+  .figure.sheet img{background:#fff}
+
+  .note{
+    border-left:4px solid var(--gold);background:var(--gold-soft);padding:12px 16px;
+    border-radius:0 12px 12px 0;font-size:13.5px;margin:16px 0
+  }
+  .note.blue{border-color:var(--sky);background:var(--sky-soft)}
+  .note.red{border-color:var(--danger);background:var(--danger-soft)}
+
+  .statusline{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+  .statusline span{font-size:12px;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:#fff}
+
+  .gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
+  .gallery a{display:block;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;text-decoration:none;box-shadow:var(--shadow)}
+  .gallery img{width:100%;height:130px;object-fit:cover;border-radius:9px;background:#0e1b14}
+  .gallery span{display:block;font-size:12px;color:var(--muted);margin-top:8px;text-align:center}
+
+  footer{margin-top:60px;padding:36px 0 60px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+
+  @media (max-width:900px){
+    .g4,.g3,.g2{grid-template-columns:1fr 1fr}
+    .feature,.feature.rev{grid-template-columns:1fr}
+    .feature.rev .figure{order:0}
+    .figure{position:static}
+    .gallery{grid-template-columns:repeat(2,1fr)}
+  }
+  @media (max-width:600px){
+    .wrap{padding:0 18px}
+    .g4,.g3,.g2{grid-template-columns:1fr}
+    .gallery{grid-template-columns:1fr}
+    .flow .node:not(:last-child):after{display:none}
+  }
+  @media print{
+    nav.toc{display:none}
+    .figure{position:static;break-inside:avoid}
+    section{break-inside:avoid}
+    body{background:#fff}
+  }
+
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">macOS Build · v1.4.2（最早的 macOS 留档构建（1.4.x 系列首版），仅保留安装包用于回退对比。）</div>
+    <h1>WorkClocks macOS 功能说明书</h1>
+    <p class="lead">WorkClocks 是一款把月薪自动折算成日薪 / 时薪 / 秒薪，并按班次逐秒累加「今日已挣」与下班倒计时的计时工具。打开即计、无需手动按开始；工作日、午休、请假、法定节假日与调休都会影响金额。数据保存在 App 本地。</p>
+    <div class="chips">
+      <span class="chip"><b>macOS 14.0+</b> 桌面运行要求</span>
+      <span class="chip"><b>SwiftUI + WidgetKit</b> 原生实现</span>
+      <span class="chip"><b>Apple Silicon</b> arm64 原生构建</span>
+      <span class="chip"><b>桌面小组件</b> 小号 / 中号两种尺寸</span>
+    </div>
+  </div>
+</header>
+
+<nav class="toc">
+  <div class="wrap">
+    <a href="#overview">概览</a>
+    <a href="#position">本版本定位</a>
+    <a href="#features">功能清单</a>
+    <a href="#changes">本期变化</a>
+    <a href="#limits">使用限制</a>
+    <a href="#tech">技术信息</a>
+    <a href="#files">目录文件</a>
+    <a href="#docs">相关文档</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- 概览 -->
+<section id="overview">
+  <div class="kicker">01 · Overview</div>
+  <h2>程序概览</h2>
+  <p class="sub">本说明只对应 <strong>macOS 1.4.2</strong> 一个版本；WorkClocks 的能力随版本迭代，其他版本请查看对应目录的产品说明。</p>
+  <div class="grid g4">
+    <div class="card"><span class="tag">macOS</span><h3>主 App</h3><p class="mini">SwiftUI 主界面、设置、日历与请假；版本 <code>v1.4.2</code>。</p></div>
+    <div class="card"><span class="tag sky">WidgetKit</span><h3>小组件</h3><p class="mini">桌面小号 / 中号，含金额、倒计时与进度轴。</p></div>
+    <div class="card"><span class="tag gold">Shared</span><h3>共享核心</h3><p class="mini">设置、节假日、请假、快照计算与存储，由主 App 与组件共用。</p></div>
+    <div class="card"><span class="tag gray">数据</span><h3>本地存储</h3><p class="mini">App 本地存储。</p></div>
+  </div>
+</section>
+
+<!-- 本版本定位 -->
+<section id="position">
+  <div class="kicker">02 · Position</div>
+  <h2>本版本定位</h2>
+  <div class="note">最早的 macOS 留档构建（1.4.x 系列首版），仅保留安装包用于回退对比。</div>
+  <h3>功能地图</h3>
+  <table>
+    <thead><tr><th>#</th><th>功能</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td>—</td><td>以下为本版本<strong>实际具备</strong>的能力（含此前版本累积）：</td><td></td></tr>
+      <tr><td><code>1</code></td><td><strong>自动计薪</strong></td><td>输入月薪后按当月实际工作日折算日薪 / 时薪 / 秒薪，按班次逐秒累加「今日已挣」，打开即计、无需手动按开始</td></tr>
+      <tr><td><code>2</code></td><td><strong>时段状态机</strong></td><td>未上班 / 工作中 / 午休中 / 下班中 / 放假中 / 请假中 / 加班中，主界面与各类组件共用同一份快照</td></tr>
+      <tr><td><code>3</code></td><td><strong>请假与无偿打工</strong></td><td>全天或时段请假；无偿时段从计薪中剔除，但仍计入本月工时与无偿统计</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- 功能清单 -->
+<section id="features">
+  <div class="kicker">03 · Features</div>
+  <h2>本版本包含的功能</h2>
+  <p class="sub">以下为本版本<strong>实际具备</strong>的能力（含此前版本累积），条目数随版本递增。</p>
+  <div class="grid g3">
+    <div class="card"><span class="tag">01</span><h3>自动计薪</h3><p class="mini">输入月薪后按当月实际工作日折算日薪 / 时薪 / 秒薪，按班次逐秒累加「今日已挣」，打开即计、无需手动按开始</p></div>
+    <div class="card"><span class="tag">02</span><h3>时段状态机</h3><p class="mini">未上班 / 工作中 / 午休中 / 下班中 / 放假中 / 请假中 / 加班中，主界面与各类组件共用同一份快照</p></div>
+    <div class="card"><span class="tag">03</span><h3>请假与无偿打工</h3><p class="mini">全天或时段请假；无偿时段从计薪中剔除，但仍计入本月工时与无偿统计</p></div>
+  </div>
+</section>
+
+<!-- 本期变化 -->
+<section id="changes">
+  <div class="kicker">04 · What's New</div>
+  <h2>本版本的变化</h2>
+  <div class="flow">
+    <div class="node"><b>变更</b><span>- 该版本为 1.4.x 系列首个留档构建，仅留存安装文件（dmg / zip）。</span></div>
+    <div class="node"><b>变更</b><span>- 当时的功能范围为自动计薪与基础状态显示，尚无逐日工时账本、首页工作日历与文档文件夹存储（这些能力从 1.7.1 起才具备）。</span></div>
+    <div class="node"><b>变更</b><span>- 未单独留存源码包与专项变更说明；如需完整功能说明与源码，请使用 macOS/1.7.1/ 目录。</span></div>
+  </div>
+</section>
+
+<!-- 使用限制 -->
+<section id="limits">
+  <div class="kicker">05 · Notes</div>
+  <h2>使用限制与注意</h2>
+  <div class="note blue">同目录的 安装说明.md 内容为 1.7.1 版本说明，仅作安装步骤参考；本版本不建议作为日常使用版本。</div>
+</section>
+
+<!-- 技术信息 -->
+<section id="tech">
+  <div class="kicker">06 · Tech</div>
+  <h2>技术信息</h2>
+  <table>
+    <thead><tr><th>项目</th><th>内容</th></tr></thead>
+    <tbody>
+      <tr><td><code>平台与系统</code></td><td>macOS · macOS 14.0</td></tr>
+      <tr><td><code>架构</code></td><td>Apple Silicon（arm64）</td></tr>
+      <tr><td><code>主 App Bundle ID</code></td><td><code>com.nickallendev.workclocks</code></td></tr>
+      <tr><td><code>组件 Bundle ID</code></td><td><code>com.nickallendev.workclocks.widget</code></td></tr>
+      <tr><td><code>App Group</code></td><td><code>YOUR_TEAM_ID.group.com.nickallendev.workprice</code></td></tr>
+      <tr><td><code>签名</code></td><td>个人免费团队（Personal Team）；本早期版本尚无文档存储与多设备同步能力</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- 目录文件 -->
+<section id="files">
+  <div class="kicker">07 · Files</div>
+  <h2>本目录文件</h2>
+  <table>
+    <thead><tr><th>文件</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td><code><code>WorkClocks-1.4.2.dmg</code></code></td><td>安装磁盘映像</td></tr>
+      <tr><td><code><code>WorkClocks-1.4.2.zip</code></code></td><td>安装包（zip 格式）</td></tr>
+      <tr><td><code><code>安装说明.md</code></code></td><td>安装、签名与数据恢复说明</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- 相关文档 -->
+<section id="docs">
+  <div class="kicker">08 · Docs</div>
+  <h2>相关文档</h2>
+  <table>
+    <thead><tr><th>文档</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td><code><code>安装说明.md</code></code></td><td>安装步骤、签名与数据迁移说明</td></tr>
+      <tr><td><code>本文依据本版本目录内的版本说明、源码与安装说明整理。所有金额与日期为演示数据，实际结果以用户设置和真实时间为准。</code></td><td></td></tr>
+    </tbody>
+  </table>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    本文依据本版本目录内的版本说明、产品说明、源码与安装说明整理。所有金额与日期为演示数据，实际结果以用户设置和真实时间为准。
+  </div>
+</footer>
+
+</body>
+</html>

@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>WorkClocks iOS 1.4.0 功能说明书</title>
+<title>WorkClocks iOS 1.6.1 产品说明</title>
 <style>
+
   :root{
     --mint:#63d06a; --mint-soft:#e8f7e7; --gold:#f5b347; --gold-soft:#fff3df;
     --sky:#7aa7f0; --sky-soft:#eaf1ff; --danger:#f06a5f; --danger-soft:#ffece9;
@@ -171,15 +172,16 @@
     section{break-inside:avoid}
     body{background:#fff}
   }
+
 </style>
 </head>
 <body>
 
 <header class="hero">
   <div class="wrap">
-    <div class="eyebrow">iOS Build · v1.7.1 · Build 1（日历浅豆绿标注 + 逐日工时）</div>
+    <div class="eyebrow">iOS Build · v1.6.1（跨天记账修复版，在 1.6.0 基础上修复跨天残留状态导致的工时继续累加问题。）</div>
     <h1>WorkClocks iOS 功能说明书</h1>
-    <p class="lead">把月薪折算成日薪与时薪、按班次自动计薪，并把距午休 / 下班 / 下次上班的进度放到主界面、主屏小组件和锁屏上。以下按<strong>功能逻辑</strong>逐项拆解，并配上构建包内的演示图片。</p>
+    <p class="lead">WorkClocks 是一款把月薪自动折算成日薪 / 时薪 / 秒薪，并按班次逐秒累加「今日已挣」与下班倒计时的计时工具。打开即计、无需手动按开始；工作日、午休、请假、法定节假日与调休都会影响金额。数据可保存到文档文件夹（可选 iCloud Drive 实现多设备使用），并提供组件随时查看进度。</p>
     <div class="chips">
       <span class="chip"><b>iOS 17+</b> 主屏交互组件要求</span>
       <span class="chip"><b>SwiftUI + WidgetKit</b> 原生实现</span>
@@ -192,15 +194,14 @@
 <nav class="toc">
   <div class="wrap">
     <a href="#overview">概览</a>
-    <a href="#salary">计薪逻辑</a>
-    <a href="#phase">时段状态机</a>
-    <a href="#main">主界面</a>
-    <a href="#calendar">日历与节假日</a>
-    <a href="#leave">请假</a>
-    <a href="#lock">锁屏组件</a>
-    <a href="#home">主屏组件</a>
-    <a href="#settings">设置与数据</a>
-    <a href="#install">安装与验证</a>
+    <a href="#position">本版本定位</a>
+    <a href="#features">功能清单</a>
+    <a href="#changes">本期变化</a>
+    <a href="#limits">使用限制</a>
+    <a href="#tech">技术信息</a>
+    <a href="#files">目录文件</a>
+    <a href="#docs">相关文档</a>
+    <a href="#gallery">演示图片</a>
   </div>
 </nav>
 
@@ -210,474 +211,137 @@
 <section id="overview">
   <div class="kicker">01 · Overview</div>
   <h2>程序概览</h2>
-  <p class="sub">构建包为一份完整的 Xcode 工程源码（含预览渲染脚本），不是一个可直接双击安装的 IPA。程序由主 App、WidgetKit 扩展和两者共用的核心逻辑三层组成。</p>
-
+  <p class="sub">本说明只对应 <strong>iOS 1.6.1</strong> 一个版本；WorkClocks 的能力随版本迭代，其他版本请查看对应目录的产品说明。</p>
   <div class="grid g4">
-    <div class="card"><span class="tag">主 App</span><h3>WorkClocks</h3><p class="mini">SwiftUI 主界面、设置页、请假页、锁屏效果预览。Bundle ID：<code>com.nickallendev.workclocks.ios</code></p></div>
-    <div class="card"><span class="tag sky">WidgetKit</span><h3>主屏组件</h3><p class="mini">小号 / 中号，显示金额、倒计时、进度与按钮；iOS 17 AppIntent 可直接点击。</p></div>
-    <div class="card"><span class="tag gold">WidgetKit</span><h3>锁屏组件</h3><p class="mini">矩形 / 圆形 / 单行三种形态，只读展示，点击进入 App。</p></div>
-    <div class="card"><span class="tag gray">Shared</span><h3>共享核心</h3><p class="mini">设置、节假日、请假、快照计算、存储与主屏/锁屏视图，由两个 target 共同引用。</p></div>
+    <div class="card"><span class="tag">iOS</span><h3>主 App</h3><p class="mini">SwiftUI 主界面、设置、日历与请假；版本 <code>v1.6.1</code>。</p></div>
+    <div class="card"><span class="tag sky">WidgetKit</span><h3>小组件</h3><p class="mini">主屏小号 / 中号与锁屏矩形 / 圆形 / 单行形态。</p></div>
+    <div class="card"><span class="tag gold">Shared</span><h3>共享核心</h3><p class="mini">设置、节假日、请假、快照计算与存储，由主 App 与组件共用。</p></div>
+    <div class="card"><span class="tag gray">数据</span><h3>本地存储</h3><p class="mini">文档文件夹 + 可选 iCloud Drive 多设备同步。</p></div>
   </div>
+</section>
 
+<!-- 本版本定位 -->
+<section id="position">
+  <div class="kicker">02 · Position</div>
+  <h2>本版本定位</h2>
+  <div class="note">跨天记账修复版，在 1.6.0 基础上修复跨天残留状态导致的工时继续累加问题。</div>
   <h3>功能地图</h3>
   <table>
-    <thead><tr><th>功能</th><th>入口</th><th>核心输出</th><th>演示图</th></tr></thead>
+    <thead><tr><th>#</th><th>功能</th><th>说明</th></tr></thead>
     <tbody>
-      <tr><td>自动计薪</td><td>打开 App 即生效</td><td>今日已挣、日薪/秒薪、进度条、本月工时</td><td><a href="#main">主界面</a></td></tr>
-      <tr><td>时段状态机</td><td>时间驱动</td><td>未上班 / 工作中 / 午休中 / 下班中 / 假期中 / 请假中 / 加班中</td><td><a href="#phase">六段对照</a></td></tr>
-      <tr><td>上班日历</td><td>设置 → 上班日历</td><td>周几勾选 + 当月真实月历 + 节假日/调休标注</td><td><a href="#calendar">月历</a></td></tr>
-      <tr><td>请假</td><td>主界面 / 主屏组件「请假」</td><td>全天或某时起停止计薪，状态与锁屏同步</td><td><a href="#leave">请假流程</a></td></tr>
-      <tr><td>锁屏组件</td><td>锁屏自定义添加</td><td>矩形时间轴、圆形进度环、单行文案</td><td><a href="#lock">锁屏三形态</a></td></tr>
-      <tr><td>主屏组件</td><td>主屏长按添加</td><td>金额、倒计时、请假与无偿打工快捷操作</td><td><a href="#home">小号 / 中号</a></td></tr>
-      <tr><td>外观与数据</td><td>设置页</td><td>跟随系统 / 浅色 / 深色；App Group 共享与刷新</td><td><a href="#settings">设置与刷新</a></td></tr>
-    </tbody>
-  </table>
-
-  <h3>源码对应关系</h3>
-  <table>
-    <thead><tr><th>文件</th><th>职责</th></tr></thead>
-    <tbody>
-      <tr><td><code>Shared/WorkClockCore.swift</code></td><td>设置模型、节假日表与同步、工作阶段、请假、快照计算、薪资算法、存储</td></tr>
-      <tr><td><code>Shared/WorkWidgetViews.swift</code></td><td>时间线提供者、主屏与锁屏小组件全部视图、配色与基础部件</td></tr>
-      <tr><td><code>Shared/WorkIntents.swift</code></td><td>开始 / 暂停 / 继续 / 无偿 / 请假 AppIntent</td></tr>
-      <tr><td><code>Shared/MonthCalendarView.swift</code></td><td>设置页中的当月日历与图例</td></tr>
-      <tr><td><code>WorkClocks/RootView.swift</code></td><td>主界面四张卡片与操作区</td></tr>
-      <tr><td><code>WorkClocks/SettingsView.swift</code></td><td>设置表单</td></tr>
-      <tr><td><code>WorkClocks/LeaveSheetView.swift</code></td><td>请假弹层</td></tr>
-      <tr><td><code>WorkClocks/WorkModel.swift</code></td><td>0.5 秒定时刷新、动作封装、跨天节假日同步</td></tr>
-      <tr><td><code>preview/render.swift</code></td><td>把同一套 SwiftUI 视图离屏渲染为演示图</td></tr>
+      <tr><td>—</td><td>以下为本版本<strong>实际具备</strong>的能力（含此前版本累积）：</td><td></td></tr>
+      <tr><td><code>1</code></td><td><strong>自动计薪</strong></td><td>输入月薪后按当月实际工作日折算日薪 / 时薪 / 秒薪，按班次逐秒累加「今日已挣」，打开即计、无需手动按开始</td></tr>
+      <tr><td><code>2</code></td><td><strong>时段状态机</strong></td><td>未上班 / 工作中 / 午休中 / 下班中 / 放假中 / 请假中 / 加班中，主界面与各类组件共用同一份快照</td></tr>
+      <tr><td><code>3</code></td><td><strong>上班日历与节假日</strong></td><td>周几勾选 + 内置 2025–2026 节假日与调休标注；工作日数直接作为日薪分母，每年 12 月自动联网更新次年安排</td></tr>
+      <tr><td><code>4</code></td><td><strong>请假与无偿打工</strong></td><td>全天或时段请假；无偿时段从计薪中剔除，但仍计入本月工时与无偿统计</td></tr>
+      <tr><td><code>5</code></td><td><strong>外观</strong></td><td>跟随系统 / 浅色 / 深色，主界面与组件同步切换</td></tr>
+      <tr><td><code>6</code></td><td><strong>小组件</strong></td><td>主屏小号 / 中号（WidgetKit，可通过 AppIntent 快捷请假 / 无偿）与锁屏矩形 / 圆形 / 单行三种只读形态</td></tr>
+      <tr><td><code>7</code></td><td><strong>文档文件夹存储</strong></td><td>数据写入「文件」App 中真实目录的 WorkClocksData.json，书签入 Keychain，覆盖安装后自动恢复；设置页提供「文档存储与 iCloud 同步」分组与同步状态标签（iCloud Drive 多设备同步 / 本机文档仅此设备）</td></tr>
+      <tr><td><code>8</code></td><td><strong>跨天记账修复</strong></td><td>跨天时重置当日状态，避免残留旧状态导致工时重复累加；全新安装账面从干净状态开始</td></tr>
     </tbody>
   </table>
 </section>
 
-<!-- 计薪逻辑 -->
-<section id="salary">
-  <div class="kicker">02 · Salary Engine</div>
-  <h2>计薪逻辑</h2>
-  <p class="sub">用户只需输入月薪，程序按当月实际工作日反推日薪，再按当天班次的<strong>有效计薪秒数</strong>反推秒薪。金额随时间累加，不需要手动按“开始”。</p>
-
-  <div class="formula">
-<span class="k">日薪</span>       = 月薪 ÷ 当月工作日数<br>
-<span class="k">有效计薪分钟</span> = (下班 − 上班) − 与班次重叠的午休<br>
-<span class="k">秒薪</span>       = 日薪 ÷ (有效计薪分钟 × 60)<br>
-<span class="k">今日已挣</span>   = 计薪秒数 × 秒薪<br>
-<span class="k">计薪秒数</span>   = [09:00, now] − 午休 − 无偿段（休息日 / 假日 / 请假段为 0）<br>
-<span class="k">本月工时</span>   = 月初账本 + 今日工时；今日工时 = 计薪秒数 + 无偿秒数
-  </div>
-
-  <div class="flow horizontal">
-    <div class="node"><b>月薪</b><span>唯一手动输入的薪资值</span></div>
-    <div class="node"><b>工作日数</b><span>按周几 + 节假日 + 调休统计</span></div>
-    <div class="node"><b>日薪</b><span>月薪 ÷ 工作日数</span></div>
-    <div class="node"><b>有效秒数</b><span>扣午休与无偿段</span></div>
-    <div class="node"><b>秒薪</b><span>日薪 ÷ 有效秒数</span></div>
-    <div class="node"><b>已挣 / 进度</b><span>逐秒累加并写入月账本</span></div>
-  </div>
-
-  <h3>四条关键规则</h3>
-  <div class="grid g2">
-    <div class="card"><span class="tag">规则 1</span><h4>午休只扣重叠部分</h4><p class="mini">午休与班次相交的区间才会被扣除；关闭午休开关则完全不扣。夜班时下班时间早于上班时间会自动按次日处理。</p></div>
-    <div class="card"><span class="tag sky">规则 2</span><h4>非工作日不计薪</h4><p class="mini">休息日、法定节假日全天不计薪；调休上班日按工作日处理。是否上班的判定优先级见“日历与节假日”。</p></div>
-    <div class="card"><span class="tag red">规则 3</span><h4>无偿打工只计时长</h4><p class="mini">开启无偿后，该时段从计薪区间中剔除，但仍计入“本月工时”和“无偿打工”统计；状态显示“加班中”。</p></div>
-    <div class="card"><span class="tag gold">规则 4</span><h4>跨天结转</h4><p class="mini">换天时先把昨天的工时写入 <code>workMonthly.v1</code>，再清空会话状态，金额不会跨日累加。</p></div>
-  </div>
-
-  <div class="note">设置中的「下班后继续计薪」默认关闭：到点即停止计薪；开启后 <code>now</code> 不再被下班时间截断，下班后的时间继续按秒计入。</div>
-
-  <div class="feature">
-    <div class="text">
-      <h3>计薪结果在主界面的呈现</h3>
-      <p>金额卡显示今日已挣、日薪、秒薪与完成进度；统计卡显示本月工作日、本月工时与无偿时长。演示数据中月薪 12,000 元、当月 23 个工作日，日薪约 ¥521.74，秒薪约 ¥0.0181。</p>
-      <ul>
-        <li>顶部状态胶囊：当前处于哪个时段，一眼可见。</li>
-        <li>倒计时卡：显示距下一个节点的时分秒。</li>
-        <li>进度条：今日已挣 ÷ 日薪，上限 100%。</li>
-      </ul>
-    </div>
-    <figure class="figure sheet"><img src="images/main-light.png" alt="WorkClocks 主界面浅色演示"><figcaption>主界面：金额卡、倒计时卡、三栏统计与操作区</figcaption></figure>
-  </div>
-</section>
-
-<!-- 时段状态机 -->
-<section id="phase">
-  <div class="kicker">03 · Phase Machine</div>
-  <h2>时段状态机与里程碑</h2>
-  <p class="sub">程序把一天切分成若干阶段，并用 <code>WorkMilestone</code> 决定“标题、倒计时目标、进度条起止点与图标”。主界面、锁屏矩形、圆形环、单行文案都消费同一份快照。</p>
-
-  <div class="flow horizontal">
-    <div class="node"><b>未上班</b><span>现在 &lt; 上班点</span></div>
-    <div class="node"><b>工作中</b><span>上班点 → 午休前</span></div>
-    <div class="node"><b>午休中</b><span>午休区间内</span></div>
-    <div class="node"><b>工作中</b><span>午休结束 → 下班点</span></div>
-    <div class="node"><b>下班中</b><span>下班点之后</span></div>
-    <div class="node"><b>次日</b><span>状态归零重来</span></div>
-  </div>
-  <div class="branch">
-    <div>🌴 休息日 / 法定节假日 → 放假中</div>
-    <div>🚶 当天请假 → 请假中</div>
-    <div>🎁 无偿打工 → 加班中</div>
-    <div>💤 手动暂停 → 已暂停（兼容旧逻辑）</div>
-  </div>
-
-  <h3>六种典型快照</h3>
-  <table>
-    <thead><tr><th>时刻 / 场景</th><th>状态</th><th>文案</th><th>图标</th><th>进度条区间</th></tr></thead>
-    <tbody>
-      <tr><td>11:45 上班后</td><td>工作中</td><td>距离午休还有 15 分钟</td><td>电脑</td><td>09:00 → 12:00，标“现在”</td></tr>
-      <tr><td>12:30 午休中</td><td>午休中</td><td>距离上班还有 30 分钟</td><td>床</td><td>12:00 → 13:00，标“现在”</td></tr>
-      <tr><td>16:00 下午</td><td>工作中</td><td>距离下班还有 2 小时</td><td>电脑</td><td>13:00 → 18:00，标“现在”</td></tr>
-      <tr><td>18:40 下班后</td><td>下班中</td><td>距上班还有 14 小时 20 分钟</td><td>家</td><td>09:00 → 18:00 满格，不标“现在”</td></tr>
-      <tr><td>10-02 国庆假期</td><td>放假中</td><td>距上班还有 5 天 22 小时</td><td>跳舞小人</td><td>不画时间轴</td></tr>
-      <tr><td>周五下班后接周末</td><td>放假中</td><td>距上班还有 2 天 14 小时</td><td>跳舞小人</td><td>不画时间轴</td></tr>
-    </tbody>
-  </table>
-
-  <div class="note blue">图标按<strong>当前所处阶段</strong>给出，而不是按文案：午休用床、工作用电脑、下班后用家；假期用跳舞小人；请假用走路小人。</div>
-
-  <div class="feature">
-    <div class="text">
-      <h3>进度条为什么分段</h3>
-      <p>矩形锁屏组件的进度条只表示“当前这一段”的完成比例：上午看上班到午休，午休看午休到复工，下午看复工到下班。这样“现在”标记总落在正在经历的时间轴上，而不是一整天的 9 小时里。</p>
-      <p>下班后或休息日，时间轴用今天的 09:00–18:00 满格显示，但不再画“现在”；假期与请假则完全隐藏时间轴，避免产生误导。</p>
-    </div>
-    <figure class="figure"><img src="images/lock-phases.png" alt="六个时段的锁屏矩形进度条对照"><figcaption>六个典型时段的矩形锁屏进度条对照（由真实视图离屏渲染）</figcaption></figure>
-  </div>
-</section>
-
-<!-- 主界面 -->
-<section id="main">
-  <div class="kicker">04 · Main Screen</div>
-  <h2>主界面</h2>
-  <p class="sub">1.4.0 起工时完全按班次自动计算，主界面不再需要“开始 / 暂停 / 继续”。打开 App 即看到当前金额与倒计时。</p>
-
-  <div class="grid g2">
-    <div class="card"><span class="tag">顶部</span><h3>日期与状态</h3><p class="mini">左侧显示 WorkClocks 与日期，中间是状态胶囊（未上班 / 工作中 / 午休中 / 下班中 / 请假中 / 加班中 / 放假中），右侧齿轮进入设置。</p></div>
-    <div class="card"><span class="tag gold">卡片 1</span><h3>今日已挣</h3><p class="mini">大号金额 + 班次时间 + 进度条 + 日薪 / 秒薪 / 进度百分比。</p></div>
-    <div class="card"><span class="tag sky">卡片 2</span><h3>倒计时</h3><p class="mini">标题来自 milestone，例如“距离午休”“距离下班”；有目标时按秒跳动，无目标时显示“已收工”或“今天休息”。</p></div>
-    <div class="card"><span class="tag gray">卡片 3</span><h3>三栏统计</h3><p class="mini">本月工作日、本月工时、无偿打工。无偿为 0 时显示破折号。</p></div>
-  </div>
-
-  <h3>操作区逻辑</h3>
-  <table>
-    <thead><tr><th>按钮</th><th>行为</th><th>联动效果</th></tr></thead>
-    <tbody>
-      <tr><td>请假</td><td>弹出请假页；已有请假时按钮显示假别</td><td>重写当天计薪上限、刷新月历与所有组件时间线</td></tr>
-      <tr><td>无偿打工</td><td>开启 / 结束无偿段</td><td>该段从计薪中剔除、计入无偿与本月工时，状态变“加班中”</td></tr>
-      <tr><td>重新开始</td><td>清空当天会话状态</td><td>仅重置状态，不删除月账本与请假记录</td></tr>
-      <tr><td>看看锁屏小组件</td><td>打开 App 内锁屏效果预览</td><td>用同一份视图展示矩形 / 圆形 / 单行及添加说明</td></tr>
-    </tbody>
-  </table>
-
-  <div class="grid g2" style="margin-top:18px">
-    <figure class="figure sheet"><img src="images/main-light.png" alt="工作中主界面"><figcaption>工作中：金额随时间累加，状态胶囊为绿色“工作中”</figcaption></figure>
-    <figure class="figure sheet"><img src="images/early-arrival.png" alt="上班前主界面"><figcaption>上班前：金额 0、状态为“未上班”，倒计时指向 09:00</figcaption></figure>
-  </div>
-
-  <div class="note">主界面每 0.5 秒刷新一次“现在”；App 回到前台时还会重新读取状态并触发跨天检查。倒计时本身使用 SwiftUI 的 <code>Text(timerInterval:)</code>，由系统负责逐秒跳动。</div>
-</section>
-
-<!-- 日历与节假日 -->
-<section id="calendar">
-  <div class="kicker">05 · Calendar & Holidays</div>
-  <h2>上班日历与法定节假日</h2>
-  <p class="sub">工作日判定不是简单看周几，而是按固定优先级合并“每周勾选”“法定节假日”“调休上班日”三类信息。</p>
-
-  <div class="flow horizontal">
-    <div class="node"><b>1 · 调休上班日</b><span>命中即判定为工作日</span></div>
-    <div class="node"><b>2 · 法定节假日</b><span>命中即判定为休息</span></div>
-    <div class="node"><b>3 · 每周勾选</b><span>按设置的周几判断</span></div>
-    <div class="node"><b>输出</b><span>月历标记 + 日薪分母 + 是否计薪</span></div>
-  </div>
-
-  <h3>月历中的五种标记</h3>
-  <table>
-    <thead><tr><th>类型</th><th>显示</th><th>含义</th></tr></thead>
-    <tbody>
-      <tr><td>工作日</td><td>薄荷绿底色</td><td>按周几勾选，且未被节假日覆盖</td></tr>
-      <tr><td>休息</td><td>浅灰底色</td><td>周末且未调休上班</td></tr>
-      <tr><td>法定节假日</td><td>金色底色 + 节日名</td><td>如“国庆”“春节”，当天不计薪</td></tr>
-      <tr><td>调休上班</td><td>蓝色底色 + “班”</td><td>周末但需要上班，计入工作日</td></tr>
-      <tr><td>请假</td><td>红色底色 + 假别</td><td>当天有请假记录</td></tr>
-    </tbody>
-  </table>
-  <p class="mini" style="margin-top:10px">月历以周日为第一列，今天用薄荷绿描边，底部有图例，可左右翻月。</p>
-
-  <h3>节假日数据如何保持准确</h3>
-  <ol>
-    <li>内置 2025、2026 年国务院放假安排，离线即可判定。</li>
-    <li>每年 12 月 1 日零点起，App 启动或跨天时联网拉取次年安排。</li>
-    <li>数据源为 <code>NateScarlet/holiday-cn</code> 的 jsDelivr 镜像；每天最多同步一次。</li>
-    <li>导入数据写入 App Group 的 <code>workHolidayImport.v2</code>，覆盖内置表中同日期的记录。</li>
-    <li>如果当年数据缺失，启动时也会补拉。</li>
-  </ol>
-
-  <div class="feature rev">
-    <div class="text">
-      <h3>工作日数量直接影响日薪</h3>
-      <p>设置页的“本月工作日”由同一套判定逻辑统计，并作为日薪分母。也就是说，调休和节假日不仅改变月历颜色，还会直接改变每天的金额。</p>
-      <p>月历与设置表单共用 <code>MonthCalendarView</code>，因此预览与真实设置页保持一致。</p>
-    </div>
-    <figure class="figure"><img src="images/calendar.png" alt="2026 年 12 月上班日历"><figcaption>设置页月历：周日起列、今天描边、五种状态图例</figcaption></figure>
-  </div>
-</section>
-
-<!-- 请假 -->
-<section id="leave">
-  <div class="kicker">06 · Leave</div>
-  <h2>请假功能</h2>
-  <p class="sub">请假是 1.4.0 新增的完整链路：从入口填写，到计薪裁剪、月历标红、状态切换、锁屏提示，均由同一条记录驱动。</p>
-
-  <div class="flow horizontal">
-    <div class="node"><b>入口</b><span>主界面按钮 / 主屏组件请假</span></div>
-    <div class="node"><b>填写</b><span>全天或某时起 + 病/事/年假</span></div>
-    <div class="node"><b>存储</b><span>WorkLeaves → workLeaves.v1</span></div>
-    <div class="node"><b>生效</b><span>计薪上限、状态、月历、锁屏</span></div>
-  </div>
-
-  <h3>两种请假模式</h3>
-  <div class="grid g2">
-    <div class="card"><span class="tag red">全天请假</span><h3>当天不计工时</h3><p class="mini">计薪上限被压到上班点，金额为 0；状态显示“请假中”，月历整格标红。</p></div>
-    <div class="card"><span class="tag sky">从某时开始</span><h3>之前照常计薪</h3><p class="mini">例如 14:00 起请病假，14:00 前的金额保留，之后停止计薪；到点后状态变“请假中”。</p></div>
-  </div>
-
-  <h3>跨端联动</h3>
-  <ul>
-    <li>主屏小组件点“请假”会设置标记并打开 App，自动弹出请假页。</li>
-    <li>请假后调用 <code>reloadAllTimelines()</code>，锁屏与主屏组件立即刷新。</li>
-    <li>下班后恢复“已下班 / 距下次上班”，不会一直停留在请假态。</li>
-    <li>请假记录按自然日覆盖，同一天再次提交会替换旧记录；也可在弹层里取消。</li>
-  </ul>
-
-  <div class="feature">
-    <div class="text">
-      <h3>四步完成一次请假</h3>
-      <p>演示图按从左到右、从上到下的顺序展示：① 主界面点“请假”；② 选择全天/某时起与假别；③ 当天月历标红显示假别；④ 锁屏变为“请假中 + 走路小人”。</p>
-      <div class="statusline"><span>病假 · pills</span><span>事假 · person</span><span>年假 · sun.max</span></div>
-    </div>
-    <figure class="figure sheet"><img src="images/leave-flow.png" alt="请假流程四步示意图"><figcaption>请假入口、表单、月历标注与锁屏状态联动</figcaption></figure>
-  </div>
-
-  <div class="feature rev" style="margin-top:18px">
-    <div class="text">
-      <h3>请假中的锁屏矩形</h3>
-      <p>请假态不画时间轴，只保留状态、走路小人和“距上班还有 X 小时”的倒计时。全天请假与从某时开始的请假在到点后呈现一致。</p>
-    </div>
-    <figure class="figure"><img src="images/leave-lock.png" alt="请假中的锁屏矩形小组件"><figcaption>锁屏矩形：请假中 · 距上班还有 17 小时</figcaption></figure>
-  </div>
-</section>
-
-<!-- 锁屏组件 -->
-<section id="lock">
-  <div class="kicker">07 · Lock Widgets</div>
-  <h2>锁屏小组件</h2>
-  <p class="sub">三种形态共用同一份 <code>WorkSnapshot</code>，都不含按钮、不绘制背景，文字与进度条直接浮在壁纸上；点击组件进入 App。</p>
-
-  <h3>三种形态对照</h3>
-  <table>
-    <thead><tr><th>形态</th><th>展示内容</th><th>交互</th></tr></thead>
-    <tbody>
-      <tr><td>矩形</td><td>状态 + 图标 + 两段式文案（如“距离午休还有 / 15 分钟”）+ 带“现在”标记的时间轴</td><td>点击进 App</td></tr>
-      <tr><td>圆形</td><td>当前阶段进度环 + 中间剩余时间（如 <code>15m 午休</code>）；系统标签只放金额</td><td>点击进 App</td></tr>
-      <tr><td>单行</td><td>一行文案：“距离午休还有 15 分钟”“假期中 · 距上班 3 天 5 小时”</td><td>点击进 App</td></tr>
-    </tbody>
-  </table>
-
-  <h3>图标映射</h3>
-  <div class="statusline">
-    <span>💻 上班前 / 上午 / 下午 · laptopcomputer</span>
-    <span>🛏 午休 · bed.double.fill</span>
-    <span>🏠 下班后 / 休息日 · house.fill</span>
-    <span>🚶 请假 · figure.walk</span>
-    <span>🕺 假期 · figure.dance</span>
-  </div>
-
-  <div class="note">锁屏组件使用白色前景 + 透明度层级，避免系统把 accessory 组件压成单色后出现发灰。假期与请假不画时间轴；下班后的时间轴显示满格但不标“现在”。</div>
-
-  <div class="grid g2" style="margin-top:18px">
-    <figure class="figure"><img src="images/lock-screen.png" alt="锁屏整体效果预览"><figcaption>锁屏整体：单行、矩形、圆形与系统原生组件并列</figcaption></figure>
-    <figure class="figure"><img src="images/widget-shapes.png" alt="圆形矩形与主屏小号对照"><figcaption>形态对照：圆形 · 锁屏、矩形 · 锁屏、小号 · 主屏</figcaption></figure>
-  </div>
-
-  <h3>App 内锁屏预览</h3>
-  <p class="sub">主界面底部“看看锁屏小组件”会打开一个仿锁屏页面，使用真实视图展示三种形态，并给出添加到锁屏的操作步骤。它是效果预览，实际样式以系统锁屏为准。</p>
-</section>
-
-<!-- 主屏组件 -->
-<section id="home">
-  <div class="kicker">08 · Home Screen Widgets</div>
-  <h2>主屏小组件</h2>
-  <p class="sub">主屏组件提供小号与中号两种尺寸。与锁屏不同，它保留快捷操作：小组件上的按钮通过 AppIntent 执行，无需打开 App。</p>
-
-  <h3>小号 vs 中号</h3>
-  <table>
-    <thead><tr><th>尺寸</th><th>信息密度</th><th>操作</th></tr></thead>
-    <tbody>
-      <tr><td>小号</td><td>状态、班次、今日已挣、倒计时卡片</td><td>请假、无偿打工</td></tr>
-      <tr><td>中号</td><td>状态、金额、进度条与日薪、倒计时、本月工时、无偿</td><td>请假、无偿打工</td></tr>
-    </tbody>
-  </table>
-
-  <h3>按钮逻辑</h3>
-  <ul>
-    <li><strong>请假</strong> → <code>OpenLeaveIntent</code>，写入请求标记并打开 App，自动弹出请假页；已有请假时按钮显示假别。</li>
-    <li><strong>无偿打工 / 结束无偿</strong> → <code>ToggleUnpaidIntent</code>，原地切换无偿段，不打开 App，随后刷新全部时间线。</li>
-    <li>按钮配色与主界面一致：主操作为绿色系胶囊，无偿为半透明胶囊红字。</li>
-  </ul>
-
-  <div class="note blue">外观设置会同步到主屏组件：选择“跟随系统 / 浅色 / 深色”后，组件读取 App 保存的 <code>appearance</code> 值决定背景与文字。</div>
-
-  <div class="grid g2" style="margin-top:18px">
-    <figure class="figure"><img src="images/home-widget-dark.png" alt="深色外观主屏小组件"><figcaption>深色外观：小号与中号主屏组件</figcaption></figure>
-    <figure class="figure sheet"><img src="images/home-widget-light.png" alt="浅色外观主屏小组件"><figcaption>浅色外观：同一套组件随设置切换</figcaption></figure>
-  </div>
-</section>
-
-<!-- 设置与数据 -->
-<section id="settings">
-  <div class="kicker">09 · Settings & Data</div>
-  <h2>设置、存储与刷新</h2>
-
-  <h3>设置页项目</h3>
-  <table>
-    <thead><tr><th>分组</th><th>内容</th><th>影响</th></tr></thead>
-    <tbody>
-      <tr><td>薪资</td><td>月薪输入；自动推算本月工作日、日薪、时薪、秒薪</td><td>全局金额分母</td></tr>
-      <tr><td>上班时段</td><td>上班时间、下班时间</td><td>班次边界、倒计时目标</td></tr>
-      <tr><td>午休</td><td>开关 + 起止时间</td><td>计薪扣除区间</td></tr>
-      <tr><td>上班日历</td><td>周几勾选 + 当月月历</td><td>工作日数、是否计薪</td></tr>
-      <tr><td>外观</td><td>跟随系统 / 浅色 / 深色</td><td>主界面、设置页、主屏组件</td></tr>
-      <tr><td>计薪</td><td>下班后继续计薪</td><td>是否截断 <code>now</code></td></tr>
-      <tr><td>版本</td><td>WorkClocks + v1.4.0 · Build 1</td><td>标识当前构建</td></tr>
-    </tbody>
-  </table>
-
-  <h3>App Group 数据共享</h3>
-  <p>两个 target 必须同时配置 <code>group.com.nickallendev.workclocks</code>。主 App 写入设置与状态，WidgetKit 从同一容器读取；否则组件会一直显示默认的 8,000 元月薪。</p>
-  <table>
-    <thead><tr><th>键</th><th>内容</th></tr></thead>
-    <tbody>
-      <tr><td><code>workSettings.v2</code></td><td>薪资、班次、午休、工作日、外观、计薪开关</td></tr>
-      <tr><td><code>workState.v1</code></td><td>当天会话状态与累计秒数</td></tr>
-      <tr><td><code>workMonthly.v1</code></td><td>按月累计工时账本</td></tr>
-      <tr><td><code>workLeaves.v1</code></td><td>请假记录列表</td></tr>
-      <tr><td><code>workHolidayImport.v2</code></td><td>联网导入的节假日与调休数据</td></tr>
-    </tbody>
-  </table>
-  <p class="mini" style="margin-top:10px">除 UserDefaults 外，设置与状态还会在 <code>Library/Application Support/WorkClock</code> 下写一份 JSON 镜像。旧版“秒薪”设置会在解码时按 8 小时 × 21 天折算回月薪。</p>
-
-  <h3>文档文件夹存储（1.5.0 新增）</h3>
-  <div class="flow horizontal">
-    <div class="node"><b>选择文件夹</b><span>在「文件」App 中选定一个真实目录</span></div>
-    <div class="node"><b>写入 JSON</b><span>WorkClocksData.json 保存全部数据</span></div>
-    <div class="node"><b>书签入 Keychain</b><span>卸载 App 后仍然保留</span></div>
-    <div class="node"><b>重装恢复</b><span>本地容器为空时自动读回并同步组件</span></div>
-  </div>
-  <p>设置页「文档存储」分组提供自动备份（默认开启，30 秒节流）、立即备份、从文档恢复与更换文件夹。数据范围包括设置、当天状态、月账本、请假记录与节假日导入数据。</p>
-  <div class="note blue">沙箱内的 Documents 目录会随卸载被清除，因此必须选择「文件」App 中真实存在的文件夹；若选在 iCloud Drive，可在同一 Apple 账号的多台设备间同步。</div>
-
-  <h3>日历标注配色调整（1.7.1）</h3>
-  <div class="note blue">「已工作」日期由深绿改为浅豆绿 <code>#A8D5BA</code>，格内数字与节假日 / 调休标记同步改为深绿 <code>#14532D</code>；今日仍保留深绿描边。本次仅调整颜色，工作逻辑与数据均不变。</div>
-
-  <h3>首页工作日历与逐日工时（1.7.0 新增）</h3>
-  <div class="note blue">统计栏下方内嵌与设置页一致的月历：已过且记录工时的日期填充深绿色（格内不显示工时），今日仅保留深绿描边；点击日期从底部弹出当日设置，可设置是否工作、请假并修正往日工时。</div>
-  <div class="grid g2">
-    <div class="card"><span class="tag green">日历展示</span><h4>已工作深绿</h4><p class="mini">已过日期按是否有逐日工时记录加深显示；节假日、调休、请假标记沿用设置页规则，今日用深绿描边。</p></div>
-    <div class="card"><span class="tag sky">当日设置</span><h4>底部弹层</h4><p class="mini">点击日期弹出面板：设置是否工作、请假类型与全天/起始时间，并修正当日工时；今日只读显示实时累计。</p></div>
-  </div>
-  <p class="mini">本月工时改为「逐日工时记录汇总 + 今日实时值」，跨天记账按日覆盖。升级时一次性清除旧月份账本，历史重复累加数据不再显示；往日工时可在首页日历中逐日补录。</p>
-
-  <h3>本月工时异常膨胀修复（1.6.1）</h3>
-  <div class="note blue">根因：<code>WorkStore.loadState()</code> 跨天记账后只返回 <code>.empty</code>，却未写回存储。每次 App 激活（<code>refresh()</code>）或操作（<code>syncAfterAction()</code>）都会重新读到同一份旧状态并再次记账，同一天工时被反复累加，最终出现 2400h 这类异常值。</div>
-  <div class="grid g2">
-    <div class="card"><span class="tag gold">根因修复</span><h4>持久化空状态</h4><p class="mini">跨天记账后立即 <code>saveState(.empty)</code>，确保同一天只记账一次；写账本时单笔上限 24h。</p></div>
-    <div class="card"><span class="tag sky">存量自愈</span><h4>异常账本清零</h4><p class="mini">读取时若当月工时超过「当月天数 × 24h」（12 月 744h），判定为污染并清零写回；覆盖安装后自动生效，无需卸载。</p></div>
-  </div>
-
-  <h3>iCloud Drive 同步引导（1.6.0 新增）</h3>
-  <p>当前签名账号为免费个人团队，Apple 不允许启用 App 专属 iCloud 容器或 CloudKit 能力（Xcode 实测归档报 <code>Provisioning profile doesn't include the iCloud capability</code>）。1.6.0 改为绑定 iCloud Drive 文件夹，实现等价的文件级同步：</p>
-  <div class="grid g2">
-    <div class="card"><span class="tag sky">明确引导</span><h4>文档存储与 iCloud 同步</h4><p class="mini">设置页 footer 指导在「文件」App 的 iCloud Drive 下建/选文件夹，如 <code>iCloud Drive/WorkClocks</code>。</p></div>
-    <div class="card"><span class="tag">位置可见</span><h4>同步状态标签</h4><p class="mini">绑定后显示「iCloud Drive（多设备同步）」或「本机文档（仅此设备）」，按路径含 <code>Mobile Documents</code> 判定。</p></div>
-  </div>
-  <p class="mini">同一 Apple ID 且开启 iCloud Drive 的多台设备绑定同一文件夹，即可读写同一份 <code>WorkClocksData.json</code>。该方案依赖 iCloud Drive 自身的文件同步，不依赖 App 的 iCloud capability，因此免费账号可用。</p>
-
-  <h3>刷新节奏</h3>
+<!-- 功能清单 -->
+<section id="features">
+  <div class="kicker">03 · Features</div>
+  <h2>本版本包含的功能</h2>
+  <p class="sub">以下为本版本<strong>实际具备</strong>的能力（含此前版本累积），条目数随版本递增。</p>
   <div class="grid g3">
-    <div class="card"><span class="tag">主 App</span><h4>0.5 秒</h4><p class="mini">Timer 更新“现在”，回到前台时额外 refresh。</p></div>
-    <div class="card"><span class="tag sky">组件时间线</span><h4>1 分钟 / 条</h4><p class="mini">一次生成最多 100 条，用完后系统按 <code>.atEnd</code> 再要下一批。</p></div>
-    <div class="card"><span class="tag gold">动作后</span><h4>立即</h4><p class="mini">设置、请假、无偿等操作后调用 <code>reloadAllTimelines()</code>。</p></div>
+    <div class="card"><span class="tag">01</span><h3>自动计薪</h3><p class="mini">输入月薪后按当月实际工作日折算日薪 / 时薪 / 秒薪，按班次逐秒累加「今日已挣」，打开即计、无需手动按开始</p></div>
+    <div class="card"><span class="tag">02</span><h3>时段状态机</h3><p class="mini">未上班 / 工作中 / 午休中 / 下班中 / 放假中 / 请假中 / 加班中，主界面与各类组件共用同一份快照</p></div>
+    <div class="card"><span class="tag">03</span><h3>上班日历与节假日</h3><p class="mini">周几勾选 + 内置 2025–2026 节假日与调休标注；工作日数直接作为日薪分母，每年 12 月自动联网更新次年安排</p></div>
+    <div class="card"><span class="tag">04</span><h3>请假与无偿打工</h3><p class="mini">全天或时段请假；无偿时段从计薪中剔除，但仍计入本月工时与无偿统计</p></div>
+    <div class="card"><span class="tag">05</span><h3>外观</h3><p class="mini">跟随系统 / 浅色 / 深色，主界面与组件同步切换</p></div>
+    <div class="card"><span class="tag">06</span><h3>小组件</h3><p class="mini">主屏小号 / 中号（WidgetKit，可通过 AppIntent 快捷请假 / 无偿）与锁屏矩形 / 圆形 / 单行三种只读形态</p></div>
+    <div class="card"><span class="tag">07</span><h3>文档文件夹存储</h3><p class="mini">数据写入「文件」App 中真实目录的 WorkClocksData.json，书签入 Keychain，覆盖安装后自动恢复；设置页提供「文档存储与 iCloud 同步」分组与同步状态标签（iCloud Drive 多设备同步 / 本机文档仅此设备）</p></div>
+    <div class="card"><span class="tag">08</span><h3>跨天记账修复</h3><p class="mini">跨天时重置当日状态，避免残留旧状态导致工时重复累加；全新安装账面从干净状态开始</p></div>
   </div>
-
-  <div class="note">预览图不是模拟器截图：这台构建机没有 iOS 运行时，因此 <code>preview/render.swift</code> 用同一份 SwiftUI 视图离屏渲染生成 PNG。界面逻辑与实际 App 一致，系统锁屏最终的磨砂 / 单色处理以真机为准。</div>
 </section>
 
-<!-- 安装 -->
-<section id="install">
-  <div class="kicker">10 · Install & Verify</div>
-  <h2>安装与验证</h2>
-  <p class="sub">iOS 不能像 macOS dmg 那样双击安装，必须经过签名：Xcode 直连、TestFlight 或 App Store。</p>
-
-  <div class="grid g2">
-    <div class="card">
-      <span class="tag">模拟器</span>
-      <h3>无真机时查看</h3>
-      <ol>
-        <li><code>xcrun simctl boot "iPhone 17"</code> 并打开 Simulator。</li>
-        <li>在工程目录执行 <code>./build.sh</code>。</li>
-        <li>查看主界面、设置、请假与 App 内锁屏预览。</li>
-      </ol>
-    </div>
-    <div class="card">
-      <!-- intentional empty spacer removed -->
-      <span class="tag sky">真机</span>
-      <h3>Xcode 签名安装</h3>
-      <ol>
-        <li>打开 <code>WorkClocks.xcodeproj</code>。</li>
-        <li>两个 target 选同一 Team，Bundle ID 冲突时改前缀。</li>
-        <li>为两个 target 都添加 App Group <code>group.com.nickallendev.workclocks</code>。</li>
-        <li>手机开启开发者模式，选中设备运行。</li>
-      </ol>
-    </div>
+<!-- 本期变化 -->
+<section id="changes">
+  <div class="kicker">04 · What's New</div>
+  <h2>本版本的变化</h2>
+  <div class="flow">
+    <div class="node"><b>变更</b><span>- 修复 loadState() 跨天后仍写入旧状态的问题，跨天时重置当日状态。</span></div>
+    <div class="node"><b>变更</b><span>- 保留文档文件夹存储与 iCloud Drive 同步引导。</span></div>
+    <div class="node"><b>变更</b><span>- 归档导出配置 DistributionSummary-1.6.1.plist 已随包保留。</span></div>
   </div>
+</section>
 
-  <h3>把组件加到锁屏</h3>
-  <ol>
-    <li>长按锁屏 → “自定义” → 选择“锁定屏幕”。</li>
-    <li>点时间下方的小组件槽位，搜索 <strong>WorkClocks</strong>。</li>
-    <li>选择矩形 / 圆形 / 单行，点“完成”。</li>
-  </ol>
+<!-- 使用限制 -->
+<section id="limits">
+  <div class="kicker">05 · Notes</div>
+  <h2>使用限制与注意</h2>
+  <div class="note blue">旧月份账本仍可能存在中等程度的累计污染数据，1.7.0 改用逐日工时账本后才彻底清除。</div>
+</section>
 
-  <h3>推荐验证清单</h3>
+<!-- 技术信息 -->
+<section id="tech">
+  <div class="kicker">06 · Tech</div>
+  <h2>技术信息</h2>
   <table>
-    <thead><tr><th>检查点</th><th>预期结果</th></tr></thead>
+    <thead><tr><th>项目</th><th>内容</th></tr></thead>
     <tbody>
-      <tr><td>9:00 前打开 App</td><td>状态“未上班”，金额 0，倒计时指向上班点</td></tr>
-      <tr><td>11:45 打开</td><td>状态“工作中”，金额随时间增长，矩形锁屏显示“距离午休还有 15 分钟”</td></tr>
-      <tr><td>午休时段</td><td>金额暂停增长，状态“午休中”，图标为床</td></tr>
-      <tr><td>14:00 起请假</td><td>14:00 前金额保留，之后状态“请假中”，月历标红，锁屏用走路小人</td></tr>
-      <tr><td>开启无偿打工</td><td>金额停止增长但本月工时增加，状态“加班中”</td></tr>
-      <tr><td>变更外观</td><td>主界面与主屏组件同步切换明暗</td></tr>
-      <tr><td>跨天</td><td>昨天的工时入月账本，金额与会话状态归零</td></tr>
+      <tr><td><code>平台与系统</code></td><td>iOS · iOS 17+（主屏交互组件要求）</td></tr>
+      <tr><td><code>架构</code></td><td>iOS 真机（arm64）</td></tr>
+      <tr><td><code>主 App Bundle ID</code></td><td><code>com.nickallendev.workclocks.ios</code></td></tr>
+      <tr><td><code>组件 Bundle ID</code></td><td><code>com.nickallendev.workclocks.ios.widget</code></td></tr>
+      <tr><td><code>App Group</code></td><td><code>group.com.nickallendev.workclocks</code></td></tr>
+      <tr><td><code>签名</code></td><td>个人免费团队（Personal Team）；iCloud 容器能力不可用，多设备同步通过文档文件夹方案实现</td></tr>
     </tbody>
   </table>
 </section>
 
-<!-- 图片索引 -->
+<!-- 目录文件 -->
+<section id="files">
+  <div class="kicker">07 · Files</div>
+  <h2>本目录文件</h2>
+  <table>
+    <thead><tr><th>文件</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td><code><code>DistributionSummary-1.6.1.plist</code></code></td><td>归档导出配置</td></tr>
+      <tr><td><code><code>WorkClocks-iOS-1.6.1-source.zip</code></code></td><td>完整 Xcode 源码包</td></tr>
+      <tr><td><code><code>WorkClocks-iOS-1.6.1.ipa</code></code></td><td>安装文件（development 签名，需签名后安装）</td></tr>
+      <tr><td><code><code>产品说明.html</code></code></td><td>最新版（1.7.1）完整功能说明书，含演示图；历史差异以本文件与版本说明.md 为准</td></tr>
+      <tr><td><code><code>安装说明.md</code></code></td><td>安装、签名与数据恢复说明</td></tr>
+      <tr><td><code><code>版本说明.md</code></code></td><td>本版本变更与验证记录</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- 相关文档 -->
+<section id="docs">
+  <div class="kicker">08 · Docs</div>
+  <h2>相关文档</h2>
+  <table>
+    <thead><tr><th>文档</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td><code><code>安装说明.md</code></code></td><td>安装步骤、签名与数据迁移说明</td></tr>
+      <tr><td><code><code>版本说明.md</code></code></td><td>本版本变更与验证记录</td></tr>
+      <tr><td><code><code>产品说明.html</code></code></td><td>完整功能说明书（对应 1.7.1，含演示图）；历史差异以本文与版本说明.md 为准</td></tr>
+      <tr><td><code>本文依据本版本目录内的版本说明、源码与安装说明整理。所有金额与日期为演示数据，实际结果以用户设置和真实时间为准。</code></td><td></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- 演示图片索引 -->
 <section id="gallery">
   <div class="kicker">Appendix · Image Index</div>
   <h2>演示图片索引</h2>
-  <p class="sub">以下图片均来自构建包 <code>preview/</code> 目录，点击可查看原图。</p>
+  <p class="sub">以下图片来自本版本构建包，点击可查看原图。</p>
   <div class="gallery">
-    <a href="images/main-light.png" target="_blank"><img src="images/main-light.png" alt="主界面"><span>主界面</span></a>
-    <a href="images/early-arrival.png" target="_blank"><img src="images/early-arrival.png" alt="上班前"><span>上班前 / 未上班</span></a>
-    <a href="images/lock-phases.png" target="_blank"><img src="images/lock-phases.png" alt="时段对照"><span>六个时段进度条</span></a>
-    <a href="images/lock-screen.png" target="_blank"><img src="images/lock-screen.png" alt="锁屏效果"><span>锁屏整体效果</span></a>
-    <a href="images/widget-shapes.png" target="_blank"><img src="images/widget-shapes.png" alt="组件形态"><span>锁屏 / 主屏形态</span></a>
-    <a href="images/home-widget-dark.png" target="_blank"><img src="images/home-widget-dark.png" alt="深色主屏组件"><span>主屏组件 · 深色</span></a>
-    <a href="images/home-widget-light.png" target="_blank"><img src="images/home-widget-light.png" alt="浅色主屏组件"><span>主屏组件 · 浅色</span></a>
-    <a href="images/calendar.png" target="_blank"><img src="images/calendar.png" alt="月历"><span>上班日历</span></a>
+    <a href="images/calendar.png" target="_blank"><img src="images/calendar.png" alt="上班日历"><span>上班日历</span></a>
+    <a href="images/early-arrival.png" target="_blank"><img src="images/early-arrival.png" alt="上班前 / 未上班"><span>上班前 / 未上班</span></a>
+    <a href="images/home-widget-dark.png" target="_blank"><img src="images/home-widget-dark.png" alt="主屏组件 · 深色"><span>主屏组件 · 深色</span></a>
+    <a href="images/home-widget-light.png" target="_blank"><img src="images/home-widget-light.png" alt="主屏组件 · 浅色"><span>主屏组件 · 浅色</span></a>
     <a href="images/leave-flow.png" target="_blank"><img src="images/leave-flow.png" alt="请假流程"><span>请假流程</span></a>
     <a href="images/leave-lock.png" target="_blank"><img src="images/leave-lock.png" alt="请假锁屏"><span>请假锁屏</span></a>
+    <a href="images/lock-phases.png" target="_blank"><img src="images/lock-phases.png" alt="六个时段进度条"><span>六个时段进度条</span></a>
+    <a href="images/lock-screen.png" target="_blank"><img src="images/lock-screen.png" alt="锁屏整体效果"><span>锁屏整体效果</span></a>
+    <a href="images/main-light.png" target="_blank"><img src="images/main-light.png" alt="主界面"><span>主界面</span></a>
+    <a href="images/widget-shapes.png" target="_blank"><img src="images/widget-shapes.png" alt="锁屏 / 主屏形态"><span>锁屏 / 主屏形态</span></a>
   </div>
 </section>
 
@@ -685,7 +349,7 @@
 
 <footer>
   <div class="wrap">
-    文档依据 <code>WorkClocks-iOS-1.4.0.zip</code> 内的源码、README 与 preview 演示图整理。所有金额与日期为演示数据，实际结果以用户设置和真实时间为准。
+    本文依据本版本目录内的版本说明、产品说明、源码与安装说明整理。所有金额与日期为演示数据，实际结果以用户设置和真实时间为准。
   </div>
 </footer>
 
